@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FastAPI WebSocket Chat Rooms</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    #chat {
+      border: 1px solid #ccc;
+      height: 300px;
+      overflow-y: scroll;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Chat Rooms (FastAPI WebSocket)</h2>
+
+<input id="room" placeholder="Room name" />
+<button onclick="joinRoom()">Join Room</button>
+
+<br><br>
+
+<div id="chat"></div>
+
+<br>
+
+<input id="msg" placeholder="Message" />
+<button onclick="sendMessage()">Send</button>
+
+<script>
+const ws = new WebSocket("ws://127.0.0.1:8000/ws");
+
+ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    const chat = document.getElementById("chat");
+
+    const div = document.createElement("div");
+
+    if (data.type === "system") {
+        div.innerHTML = "<i>" + data.message + "</i>";
+    } else {
+        div.innerHTML = "[" + data.room + "] " + data.message;
+    }
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+};
+
+function joinRoom() {
+    const room = document.getElementById("room").value;
+
+    ws.send(JSON.stringify({
+        type: "join",
+        room: room
+    }));
+}
+
+function sendMessage() {
+    const msg = document.getElementById("msg").value;
+
+    ws.send(JSON.stringify({
+        type: "message",
+        message: msg
+    }));
+}
+</script>
+
+</body>
+</html>
